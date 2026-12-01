@@ -10,9 +10,15 @@ Una vez instaladas globalmente, puedes invocar cualquier skill desde **cualquier
 
 ## Catálogo de Skills
 
-| Skill | Comando global | Qué hace | Documentación |
-| --- | --- | --- | --- |
-| **`dj-open-format-music-curator`** | `/dj-open-format-music-curator <ruta>` | Auditoría forense de audio y metadatos (MD5 de stream + envolvente PCM en 3 ventanas), clasificación no destructiva en 12 categorías / 43 subcarpetas Open Format, prioridad Dirty sobre Clean, punto de control obligatorio y eliminación segura de carátulas preservando Serato `GEOB` y tags ID3/MP4 (con respaldo restaurable). | [Ver guía](skills/dj-open-format-music-curator/README.md) |
+| Parte | Skill | Comando global | Qué hace | Documentación |
+| --- | --- | --- | --- | --- |
+| **Parte 1** | **`dj-open-format-music-curator`** | `/dj-open-format-music-curator <ruta>` | Auditoría forense de audio y metadatos (MD5 de stream + envolvente PCM en 3 ventanas), clasificación no destructiva en 12 categorías / 43 subcarpetas Open Format, prioridad Dirty sobre Clean, punto de control obligatorio y eliminación segura de carátulas preservando Serato `GEOB` y tags ID3/MP4 (con respaldo restaurable). | [Ver guía](skills/dj-open-format-music-curator/README.md) |
+| **Parte 2** | **`dj-metadata-enricher`** | `/dj-metadata-enricher [ruta]` | Configura tu API key gratuita de **Last.fm** (manual o guiada), limpia edits de DJ pools (`Intro`, `Dirty`, `Short Edit`, `ReDrum`), distingue **remixes oficiales en Single/EP/Álbum** de bootlegs, y actualiza de forma segura solo **carátula (JPEG baseline 600×600 compatible con CDJs)**, **año** y **álbum** preservando 100% intactos Serato `GEOB`, BPM, Key, género y audio (con respaldo y rollback lossless). | [Ver guía](skills/dj-metadata-enricher/README.md) |
+
+### Flujo recomendado (Parte 1 -> Parte 2)
+
+1. **Ordena y depura tu pack o librería** con `/dj-open-format-music-curator <ruta>` (limpia duplicados, prioriza Dirty sobre Clean, clasifica en las 12 categorías Open Format y opcionalmente quita portadas sucias de DJ pools).
+2. **Enriquece carátulas oficiales, años y álbumes limpios** con `/dj-metadata-enricher <ruta>` (omite automáticamente `_REVISION/`, transiciones, mashups y party breaks, y te deja portadas uniformes listas para Rekordbox, Serato y CDJ-2000NXS2/3000).
 
 > Este repositorio está diseñado como un **monorepo extensible**: cada nueva skill para DJs se agrega como una carpeta autocontenida dentro de `skills/<nombre-de-la-skill>/`.
 
@@ -103,13 +109,15 @@ Si prefieres mantener el monorepo en una carpeta fija (por ejemplo `~/dj-skills`
 ```text
 # macOS (carpeta local o pendrive USB)
 /dj-open-format-music-curator ~/Music/Pack_DJ_Abril
-/dj-open-format-music-curator "/Volumes/USB DJ/Descargas 2026"
+/dj-metadata-enricher ~/Music/Pack_DJ_Abril
 
 # Linux
 /dj-open-format-music-curator ~/Musica/Pool_Noviembre
+/dj-metadata-enricher ~/Musica/Pool_Noviembre
 
 # Windows
 /dj-open-format-music-curator "D:\Musica\Pack Open Format"
+/dj-metadata-enricher "D:\Musica\Pack Open Format"
 ```
 
 También puedes activarlas en lenguaje natural (por ejemplo: *"Audita y organiza mi carpeta de música DJ en `/Volumes/USB/Pack`"*); el agente cargará automáticamente la skill correspondiente.
@@ -149,18 +157,30 @@ dj-skills/
 ├── install.ps1                            # Instalador global del monorepo (Windows PowerShell)
 ├── .gitignore
 └── skills/
-    └── dj-open-format-music-curator/
-        ├── SKILL.md                       # Contrato y flujo de la skill para el agente
-        ├── README.md                      # Documentación detallada de la skill
-        ├── requirements.txt               # Dependencias Python (mutagen)
-        ├── install.sh / install.ps1       # Instaladores individuales
+    ├── dj-open-format-music-curator/      # Parte 1: curaduría, clasificación y limpieza de carátulas
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   ├── requirements.txt
+    │   ├── install.sh / install.ps1
+    │   ├── references/
+    │   │   └── approved-taxonomy.md
+    │   └── scripts/
+    │       ├── check_env.py
+    │       ├── audit_library.py
+    │       ├── organize_library.py
+    │       └── strip_covers_safe.py
+    └── dj-metadata-enricher/              # Parte 2: enriquecimiento Last.fm de carátula, año y álbum
+        ├── SKILL.md
+        ├── README.md
+        ├── requirements.txt
+        ├── install.sh / install.ps1
         ├── references/
-        │   └── approved-taxonomy.md       # Taxonomía Open Format (12 categorías / 43 subcarpetas)
+        │   └── matching-and-variants.md
         └── scripts/
-            ├── check_env.py               # Preflight multiplataforma
-            ├── audit_library.py           # Fase 1A: auditoría forense solo lectura
-            ├── organize_library.py        # Fase 1B: validación, QA, movimiento y rollback
-            └── strip_covers_safe.py       # Fase 2: piloto, limpieza segura y restauración
+            ├── check_env.py
+            ├── config_lastfm.py
+            ├── resolve_metadata.py
+            └── apply_metadata_safe.py
 ```
 
 ---
